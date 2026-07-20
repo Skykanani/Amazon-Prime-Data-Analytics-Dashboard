@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bollywood Chord Finder — Practice</title>
+<style>
+:root{
+  --surface-1:#fcfcfb; --page:#f9f9f7; --ink:#0b0b0b; --ink-2:#52514e;
+  --muted:#898781; --grid:#e1e0d9; --baseline:#c3c2b7;
+  --border:rgba(11,11,11,.10);
+  --good:#0ca30c; --warn:#fab219; --crit:#d03b3b; --midconf:#8a6400;
+  --s1:#2a78d6; --s2:#1baf7a; --s3:#eda100; --s4:#008300;
+  --s5:#4a3aa7; --s6:#e34948; --s7:#e87ba4; --s8:#eb6834;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface-1:#1a1a19; --page:#0d0d0d; --ink:#ffffff; --ink-2:#c3c2b7;
+    --muted:#898781; --grid:#2c2c2a; --baseline:#383835;
+    --border:rgba(255,255,255,.10); --midconf:#fab219;
+    --s1:#3987e5; --s2:#199e70; --s3:#c98500; --s4:#008300;
+    --s5:#9085e9; --s6:#e66767; --s7:#d55181; --s8:#d95926;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--page);color:var(--ink);display:flex;height:100vh;overflow:hidden}
+#sidebar{width:230px;min-width:230px;border-right:1px solid var(--grid);
+  background:var(--surface-1);overflow-y:auto;padding:10px}
+#sidebar h1{font-size:15px;margin:4px 4px 10px}
+.songitem{padding:8px;border-radius:6px;cursor:pointer;font-size:13px;
+  color:var(--ink-2);border:1px solid transparent;margin-bottom:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.songitem:hover{border-color:var(--border)}
+.songitem.active{background:var(--page);color:var(--ink);border-color:var(--baseline)}
+.songitem .pending{color:var(--muted);font-size:11px}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#header{padding:12px 16px;border-bottom:1px solid var(--grid);background:var(--surface-1)}
+#header h2{margin:0 0 6px;font-size:16px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink-2)}
+.facts b{color:var(--ink);font-weight:600}
+.capobox{display:inline-block;margin-top:8px;padding:6px 12px;border:1px solid var(--baseline);
+  border-radius:8px;font-size:14px}
+.caveat{color:var(--muted);font-size:11.5px}
+#structure{display:flex;height:34px;margin:10px 16px 0;border-radius:6px;overflow:hidden;
+  border:1px solid var(--border)}
+.section{display:flex;align-items:center;justify-content:center;font-size:10.5px;
+  color:#fff;cursor:pointer;overflow:hidden;white-space:nowrap;min-width:0;
+  text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.section:hover{filter:brightness(1.12)}
+#chartwrap{flex:1;overflow:auto;padding:14px 16px}
+#chart{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.chord{border:1.5px solid var(--baseline);border-radius:8px;padding:7px 10px 6px;
+  cursor:pointer;background:var(--surface-1);position:relative;min-width:64px}
+.chord.playing{outline:3px solid var(--s1);outline-offset:1px}
+.chord .shape{font-size:19px;font-weight:700}
+.chord .sounding{font-size:11px;color:var(--ink-2)}
+.chord .time{font-size:10px;color:var(--muted)}
+.chord .conf{font-size:10.5px;font-weight:600;margin-top:2px}
+.chord.hi .conf{color:var(--good)} .chord.mid .conf{color:var(--midconf)}
+.chord.lo{border-color:var(--crit);border-style:dashed}
+.chord.lo .conf{color:var(--crit)}
+.chord.n{opacity:.65}
+.chord .tag{font-size:9.5px;color:var(--muted);font-style:italic}
+.barline{width:100%;height:0;margin:2px 0;border-top:1px dashed var(--grid)}
+.seclabel{width:100%;font-size:11px;color:var(--muted);margin:8px 0 2px;
+  border-bottom:1px solid var(--grid);padding-bottom:2px}
+#transport{border-top:1px solid var(--grid);background:var(--surface-1);
+  padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+button{font:inherit;background:var(--surface-1);color:var(--ink);
+  border:1px solid var(--baseline);border-radius:6px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--ink-2)}
+button.primary{font-weight:700;min-width:84px}
+select,input[type=range]{font:inherit}
+.ctl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2)}
+#seek{width:100%;margin:0}
+#seekrow{flex-basis:100%;display:flex;gap:10px;align-items:center;font-size:12px;
+  color:var(--ink-2);font-variant-numeric:tabular-nums}
+.loopon{background:var(--s1);color:#fff;border-color:var(--s1)}
+#toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--page);padding:8px 16px;border-radius:8px;
+  font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+#empty{margin:40px auto;color:var(--muted);font-size:14px;max-width:460px;text-align:center}
+kbd{background:var(--grid);border-radius:3px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+<div id="sidebar"><h1>🎸 Chord Finder</h1><div id="songs"></div></div>
+<div id="main">
+  <div id="header"><h2>Pick a song</h2><div class="facts" id="facts"></div></div>
+  <div id="structure"></div>
+  <div id="chartwrap"><div id="empty">Select a song on the left.<br><br>
+    Chords marked <b style="color:var(--crit)">? verify by ear</b> are guesses —
+    use the A/B slider to hear the detected chords over the recording, and
+    double-click any chord to correct it.</div>
+    <div id="chart"></div></div>
+  <div id="transport">
+    <button class="primary" id="playbtn">▶ Play</button>
+    <div class="ctl">Speed
+      <select id="speed"><option value="1">1×</option><option value="0.75">0.75×</option>
+      <option value="0.5">0.5×</option></select></div>
+    <div class="ctl"><button id="loopbtn">Loop section: off</button>
+      <button id="loopclear" title="clear loop">✕</button></div>
+    <div class="ctl">Original <input type="range" id="mix" min="0" max="100" value="35">
+      Chords <span title="Move right to hear the detected chords louder — if they clash with the record, the chart is wrong there.">ⓘ</span></div>
+    <div id="seekrow"><span id="tcur">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0"><span id="tdur">0:00</span></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SECTION_COLORS=["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+let cur=null, chart=[], loop=null, playing=false;
+const orig=new Audio(), chd=new Audio();
+for(const a of [orig,chd]){a.preload="auto";
+  a.preservesPitch=true; a.mozPreservesPitch=true; a.webkitPreservesPitch=true;}
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.opacity=1;
+  setTimeout(()=>t.style.opacity=0,2600);}
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+":"+String(s%60).padStart(2,"0");}
+
+async function loadSongs(){
+  const songs=await (await fetch("/api/songs")).json();
+  $("songs").innerHTML="";
+  for(const s of songs){
+    const d=document.createElement("div");d.className="songitem";d.dataset.id=s.id;
+    d.innerHTML=s.filename+(s.analyzed?"":" <span class='pending'>(not analyzed)</span>");
+    d.onclick=()=>openSong(s.id,s.analyzed,d);
+    $("songs").appendChild(d);
+  }
+}
+
+async function openSong(id,analyzed,el){
+  document.querySelectorAll(".songitem").forEach(x=>x.classList.remove("active"));
+  if(el)el.classList.add("active");
+  if(!analyzed){
+    toast("Analyzing — this takes a little while…");
+    const r=await fetch("/api/analyze/"+id,{method:"POST"});
+    if(!r.ok){toast("analysis failed");return;}
+    loadSongs();
+  }
+  const a=await (await fetch("/api/song/"+id)).json();
+  cur=a; chart=a.chart; loop=null; setLoopBtn();
+  orig.src="/audio/"+id+"/original";
+  chd.src="/audio/"+id+"/chords?v="+Date.now();
+  pause(); orig.currentTime=0;
+  renderHeader(a); renderStructure(a); renderChart(a);
+  $("empty").style.display="none";
+}
+
+function renderHeader(a){
+  document.querySelector("#header h2").textContent=a.filename;
+  const rp=a.reference_pitch;
+  const keys=a.keys.map(k=>`<b>${k.key}</b> ${fmt(k.start)}–${fmt(k.end)}`).join(" → ");
+  const mod=a.keys.length>1?` <span class="caveat">(modulates at ${a.keys.slice(1).map(k=>fmt(k.start)).join(", ")})</span>`:"";
+  $("facts").innerHTML=`
+   <span>Key: ${keys}${mod}</span>
+   <span>Tempo <b>${a.tempo_bpm}</b> bpm</span>
+   <span>Meter <b>${a.meter.beats_per_bar}/4</b>
+     <span class="caveat">(heuristic, conf ${a.meter.confidence})</span></span>
+   <span>Reference pitch <b>${rp.reference_hz} Hz</b>
+     (${rp.cents_offset>0?"+":""}${rp.cents_offset}c from A440)</span>
+   <span>Separation: ${a.separation}</span>
+   <br><span class="capobox">CAPO <b>${a.capo.capo}</b> — shapes below are what you
+     finger; small text = sounding chord</span>`;
+}
+
+function renderStructure(a){
+  const st=$("structure");st.innerHTML="";
+  const dur=a.duration;
+  const clusters=[...new Set(a.sections.map(s=>s.cluster))];
+  for(const s of a.sections){
+    const d=document.createElement("div");d.className="section";
+    const ci=clusters.indexOf(s.cluster)%SECTION_COLORS.length;
+    d.style.background=`var(${SECTION_COLORS[ci]})`;
+    d.style.width=((s.end-s.start)/dur*100)+"%";
+    d.textContent=s.cluster+" · "+s.guess;
+    d.title=`${s.guess} (guess) — ${fmt(s.start)}–${fmt(s.end)}. Click to loop this section.`;
+    d.onclick=()=>{loop=[s.start,s.end];setLoopBtn();seekTo(s.start);
+      toast(`Looping ${s.cluster} (${s.guess}) — same letter = same music, learn it once`);};
+    st.appendChild(d);
+  }
+}
+
+function renderChart(a){
+  const c=$("chart");c.innerHTML="";
+  let secIdx=0;
+  for(const seg of a.chart){
+    while(secIdx<a.sections.length && seg.start>=a.sections[secIdx].end-0.01) secIdx++;
+    const sec=a.sections[secIdx];
+    if(sec && Math.abs(seg.start-sec.start)<0.35){
+      const l=document.createElement("div");l.className="seclabel";
+      l.textContent=`${sec.cluster} · ${sec.guess} (guess) — ${fmt(sec.start)}`;
+      c.appendChild(l);
+    }
+    const d=document.createElement("div");
+    const conf=seg.confidence??0;
+    const cls=seg.corrected?"hi":(conf>=0.8?"hi":conf>=0.55?"mid":"lo");
+    d.className="chord "+cls+(seg.label==="N"?" n":"");
+    d.dataset.start=seg.start;d.dataset.end=seg.end;
+    const shape=seg.shape||seg.label, sounding=seg.sounding||"";
+    const badge=seg.corrected?"✎ corrected":
+      conf>=0.8?"✓ "+Math.round(conf*100)+"%":
+      conf>=0.55?"~ "+Math.round(conf*100)+"%":
+      "? verify by ear";
+    d.innerHTML=`<div class="time">${fmt(seg.start)}</div>
+      <div class="shape">${seg.label==="N"?"·":shape}</div>
+      ${sounding&&cur.capo.capo>0?`<div class="sounding">sounds: ${sounding}</div>`:""}
+      ${seg.is_drone?`<div class="tag">drone — 3rd implied</div>`:""}
+      <div class="conf">${seg.label==="N"?"no chord / unclear":badge}</div>`;
+    d.title=(seg.alternatives&&seg.alternatives.length?
+      "Could also be: "+seg.alternatives.join(", ")+"\n":"")+
+      "Quality certainty: "+Math.round((seg.quality_confidence??0)*100)+"%\n"+
+      "Click = jump here · double-click = correct this chord";
+    d.onclick=()=>seekTo(seg.start);
+    d.ondblclick=e=>{e.preventDefault();correct(seg);};
+    c.appendChild(d);
+  }
+}
+
+async function correct(seg){
+  const v=prompt(`Correct chord for ${fmt(seg.start)}–${fmt(seg.end)}\n`+
+    `(e.g. Am, D, G7, Dsus4, E5, N for none). Detected: ${seg.label}`,seg.label);
+  if(v===null)return;
+  const r=await fetch("/api/corrections/"+cur.id,{method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({start:seg.start,end:seg.end,label:v.trim()})});
+  if(!r.ok){toast("Couldn't parse that chord name");return;}
+  toast("Saved — chord track re-renders with your correction");
+  const a=await (await fetch("/api/song/"+cur.id)).json();
+  const t=orig.currentTime;cur=a;chart=a.chart;
+  renderChart(a);chd.src="/audio/"+cur.id+"/chords?v="+Date.now();
+  chd.currentTime=t;
+}
+
+function setLoopBtn(){
+  $("loopbtn").textContent=loop?`Loop: ${fmt(loop[0])}–${fmt(loop[1])}`:"Loop section: off";
+  $("loopbtn").className=loop?"loopon":"";
+}
+$("loopbtn").onclick=()=>{
+  if(loop){loop=null;setLoopBtn();return;}
+  toast("Click a section in the structure bar to loop it, or shift-click two chords");
+};
+$("loopclear").onclick=()=>{loop=null;setLoopBtn();};
+
+function play(){if(!cur)return;
+  orig.play();chd.play();playing=true;$("playbtn").textContent="⏸ Pause";}
+function pause(){orig.pause();chd.pause();playing=false;$("playbtn").textContent="▶ Play";}
+$("playbtn").onclick=()=>playing?pause():play();
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&e.target.tagName!=="INPUT"){e.preventDefault();playing?pause():play();}});
+
+function seekTo(t){orig.currentTime=t;chd.currentTime=t;}
+$("seek").oninput=e=>{if(cur)seekTo(e.target.value/1000*cur.duration);};
+$("speed").onchange=e=>{const r=+e.target.value;orig.playbackRate=r;chd.playbackRate=r;
+  toast(r<1?"Slowed down — pitch preserved by the browser":"Normal speed");};
+
+function applyMix(){
+  const m=$("mix").value/100;             // 0 = all original, 1 = all chords
+  orig.volume=Math.cos(m*Math.PI/2);      // equal-power crossfade
+  chd.volume=Math.sin(m*Math.PI/2);
+}
+$("mix").oninput=applyMix;applyMix();
+
+let lastShift=null;
+document.addEventListener("click",e=>{
+  const el=e.target.closest(".chord");
+  if(!el||!e.shiftKey)return;
+  const s=+el.dataset.start,en=+el.dataset.end;
+  if(lastShift===null){lastShift=s;toast("Loop start set — shift-click the end chord");}
+  else{loop=[Math.min(lastShift,s),Math.max(lastShift,en)];lastShift=null;
+    setLoopBtn();seekTo(loop[0]);toast("Loop set");}
+},true);
+
+setInterval(()=>{
+  if(!cur)return;
+  const t=orig.currentTime;
+  if(playing&&Math.abs(chd.currentTime-t)>0.06)chd.currentTime=t; // drift guard
+  if(playing&&loop&&t>=loop[1])seekTo(loop[0]);
+  $("tcur").textContent=fmt(t);$("tdur").textContent=fmt(cur.duration);
+  if(document.activeElement!==$("seek"))$("seek").value=t/cur.duration*1000;
+  let hit=null;
+  document.querySelectorAll(".chord").forEach(el=>{
+    const on=t>=+el.dataset.start&&t<+el.dataset.end;
+    el.classList.toggle("playing",on);if(on)hit=el;
+  });
+  if(hit&&playing)hit.scrollIntoView({block:"nearest",behavior:"smooth"});
+},120);
+
+loadSongs();
+</script>
+</body>
+</html>
