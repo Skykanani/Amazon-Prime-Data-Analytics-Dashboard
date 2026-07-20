@@ -112,6 +112,13 @@ strict = exact label. Numbers from `python -m chordfinder eval`:
 - pytest suite: 8 passing, includes end-to-end on a rendered song (tuning
   recovery within 6 cents asserted).
 
+### Fresh-context verification (end of session 1)
+A fresh-context subagent independently re-ran synth→analyze→eval in a clean
+directory and audited every quantitative claim in README/notes: all 18 checks
+VERIFIED (eval numbers digit-for-digit, pytest 8/8, server round-trip incl.
+corrections apply/revert, drone labels, verify_by_ear flags, no overclaiming).
+Its one nit — demucs-unverified caveat missing from README — is now fixed.
+
 ### Open questions for the user
 - Where is the song folder? Needed for real verification. Tool runs locally:
   `python -m chordfinder analyze <folder> && python -m chordfinder serve <folder>`.

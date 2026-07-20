@@ -103,6 +103,8 @@ python -m chordfinder eval /tmp/testsongs
    polluter on this material. Cost: ~2 GB of Torch, minutes per song on CPU,
    and separation artifacts can thin sustained harmonium. If Demucs or its
    weight download is unavailable the code degrades to HPSS and says so.
+   Note: the Demucs path itself is NOT verified end-to-end (the build
+   environment blocked the model-weight download); the fallback path is.
 3. **Chords** (`chords.py`): tuning-corrected CQT chroma → half-beat windows →
    weighted templates → Viterbi. The vocabulary is chosen for this music:
    maj, min, sus2, sus4, dominant/major/minor 7ths, an explicit **"5" drone
